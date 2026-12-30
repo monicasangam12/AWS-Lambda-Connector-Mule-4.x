@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:amazon-lambda="http://www.mulesoft.org/schema/mule/amazon-lambda" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/amazon-lambda http://www.mulesoft.org/schema/mule/amazon-lambda/current/mule-amazon-lambda.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="2fe1d38b-c104-4023-b1fb-3670f8930fd9" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<amazon-lambda:config name="Amazon_Lambda_Connector_Config" doc:name="Amazon Lambda Connector Config" doc:id="3108ea7b-ace1-4191-8631-8400faa18e35" >
+		<amazon-lambda:connection accessKey="AKIA5QL65DRGDIEBUOAT" secretKey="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" />
+	</amazon-lambda:config>
+	<flow name="awslambdaexampleFlow" doc:id="7a3d087c-6ef2-431f-a816-c5b0ef4235da" >
+		<http:listener doc:name="send" doc:id="99ea4f94-e055-4857-9af9-a30a3fee8a0b" config-ref="HTTP_Listener_config" path="/send"/>
+		<ee:transform doc:name="Transform Message" doc:id="6784f0a1-1e31-46ab-8f9f-863b361ec1b7" >
+			<ee:message >
+				<ee:set-attributes ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	id: payload.id,
+	email: payload.email,
+	phone: payload.phone
+}
+]]></ee:set-attributes>
+			</ee:message>
+		</ee:transform>
+		<amazon-lambda:get20150331-functions-by-function-name doc:name="Call Lambda Function" doc:id="401b4d67-4292-488a-8251-8bdc607b2142" config-ref="Amazon_Lambda_Connector_Config" functionName="helloLambda" qualifier="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="ac4a6605-4697-4da5-acc8-ecbf85f73ae1">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/java
+---
+{
+	
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>

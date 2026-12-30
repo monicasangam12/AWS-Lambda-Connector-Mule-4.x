@@ -1,0 +1,8 @@
+{
+  "sampleData": {
+    "6784f0a1-1e31-46ab-8f9f-863b361ec1b7": {
+      "payload": "sample_data/list_defaultstringtype.dwl",
+      "vars-Object": "sample_data/defaultstringtype.dwl"
+    }
+  }
+}
